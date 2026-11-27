@@ -12,12 +12,12 @@ import (
 	"github.com/uptrace/bun/extra/bundebug"
 )
 
-func NewPostgres(ctx context.Context, dsn string, debug bool) (*bun.DB, error) {
-	sqldb := sql.OpenDB(pgdriver.NewConnector(pgdriver.WithDSN(dsn)))
+func NewPostgres(ctx context.Context, dsn string, maxOpenConns int, maxIdleConns int, connMaxLifetime time.Duration, debug bool) (*bun.DB, error) {
+	sqldb := sql.OpenDB(pgdriver.NewConnector(pgdriver.WithDSN(dsn), pgdriver.WithInsecure(true)))
 
-	sqldb.SetMaxOpenConns(20)
-	sqldb.SetMaxIdleConns(5)
-	sqldb.SetConnMaxLifetime(time.Hour)
+	sqldb.SetMaxOpenConns(maxOpenConns)
+	sqldb.SetMaxIdleConns(maxIdleConns)
+	sqldb.SetConnMaxLifetime(connMaxLifetime)
 
 	db := bun.NewDB(sqldb, pgdialect.New())
 
