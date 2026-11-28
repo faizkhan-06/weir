@@ -7,8 +7,9 @@ import (
 )
 
 type Config struct {
-	Env string
-	DB  DB
+	Env  string
+	DB   DB
+	HTTP HTTP
 }
 
 type DB struct {
@@ -16,6 +17,14 @@ type DB struct {
 	MaxOpenConns    int
 	MaxIdleConns    int
 	ConnMaxLifetime time.Duration
+}
+
+type HTTP struct {
+	Port            string
+	ReadTimeout     time.Duration
+	WriteTimeout    time.Duration
+	IdleTimeout     time.Duration
+	ShutdownTimeout time.Duration
 }
 
 func Load() (*Config, error) {
@@ -29,6 +38,13 @@ func Load() (*Config, error) {
 			MaxOpenConns:    l.integer("DB_MAX_OPEN_CONNS", 20),
 			MaxIdleConns:    l.integer("DB_MAX_IDLE_CONNS", 5),
 			ConnMaxLifetime: l.duration("DB_CONN_MAX_LIFETIME", time.Hour),
+		},
+		HTTP: HTTP{
+			Port:            l.str("HTTP_PORT", "8080"),
+			ReadTimeout:     l.duration("HTTP_READ_TIMEOUT", 5*time.Second),
+			WriteTimeout:    l.duration("HTTP_WRITE_TIMEOUT", 10*time.Second),
+			IdleTimeout:     l.duration("HTTP_IDLE_TIMEOUT", 60*time.Second),
+			ShutdownTimeout: l.duration("HTTP_SHUTDOWN_TIMEOUT", 15*time.Second),
 		},
 	}
 
