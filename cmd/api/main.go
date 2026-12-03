@@ -45,7 +45,10 @@ func run() error {
 	defer db.Close()
 	log.Info("Database Connected.")
 
-	application := app.New(cfg, db, log)
+	application, err := app.New(ctx, cfg, db, log)
+	if err != nil {
+		return err
+	}
 
 	srv := &http.Server{
 		Addr:         ":" + cfg.HTTP.Port,

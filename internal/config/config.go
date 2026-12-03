@@ -10,6 +10,7 @@ type Config struct {
 	Env  string
 	DB   DB
 	HTTP HTTP
+	Auth Auth
 }
 
 type DB struct {
@@ -25,6 +26,12 @@ type HTTP struct {
 	WriteTimeout    time.Duration
 	IdleTimeout     time.Duration
 	ShutdownTimeout time.Duration
+}
+
+type Auth struct {
+	JWTSecret  string
+	AccessTTL  time.Duration
+	RefreshTTL time.Duration
 }
 
 func Load() (*Config, error) {
@@ -45,6 +52,11 @@ func Load() (*Config, error) {
 			WriteTimeout:    l.duration("HTTP_WRITE_TIMEOUT", 10*time.Second),
 			IdleTimeout:     l.duration("HTTP_IDLE_TIMEOUT", 60*time.Second),
 			ShutdownTimeout: l.duration("HTTP_SHUTDOWN_TIMEOUT", 15*time.Second),
+		},
+		Auth: Auth{
+			JWTSecret:  l.required("JWT_SECRET"),
+			AccessTTL:  l.duration("JWT_ACCESS_TTL", 15*time.Minute),
+			RefreshTTL: l.duration("REFRESH_TOKEN_TTL", 30*24*time.Hour),
 		},
 	}
 
